@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宜蘭漫旅．Yilan Getaway 行程規劃</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        yilan: {
+                            50: '#f0fbf7',
+                            100: '#dcf4ec',
+                            200: '#bce7db',
+                            300: '#8ed1be',
+                            400: '#5ab39c',
+                            500: '#3f9781',
+                            600: '#307968',
+                            700: '#296255',
+                            800: '#244f46',
+                            900: '#21423c',
+                            950: '#0e2622',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Top Decorative Banner -->
+    <div class="bg-gradient-to-r from-yilan-600 via-emerald-600 to-teal-700 text-white text-xs md:text-sm py-2 px-4 text-center font-medium shadow-sm flex justify-center items-center gap-2">
+        <span class="inline-flex items-center bg-yilan-500/30 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider animate-pulse">宜蘭指南</span>
+        <span>📢 雪隧廣播：週休二日前往宜蘭，建議避開週六 06:00-12:00 南向尖峰時段！</span>
+    </div>
+
+    <!-- Main Header / Hero Panel -->
+    <header class="bg-white border-b border-slate-100 shadow-sm sticky top-0 z-40 backdrop-blur-md bg-white/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-yilan-100 text-yilan-600 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-mountain-sun text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        宜蘭漫旅 <span class="text-yilan-600 font-normal text-lg hidden sm:inline">| Yilan Getaway</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">與好友同行的美好週末規劃提案 ✨</p>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="flex flex-wrap gap-2 items-center justify-end w-full md:w-auto">
+                <button onclick="exportItinerary()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> 匯出行程
+                </button>
+                <label for="import-file" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i> 匯入行程
+                </label>
+                <input type="file" id="import-file" class="hidden" accept=".json" onchange="importItinerary(event)">
+                
+                <button onclick="openModal('addSpotModal')" class="px-4 py-1.5 text-xs font-bold text-white bg-yilan-600 hover:bg-yilan-700 active:scale-95 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> 新增行程景點
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+        <!-- Submenu Tabs -->
+        <div class="flex border-b border-slate-200 overflow-x-auto custom-scrollbar mb-6 gap-2 bg-white p-1 rounded-xl shadow-sm">
+            <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn active px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap transition-all flex items-center gap-2 bg-yilan-50 text-yilan-700">
+                <i class="fa-regular fa-calendar-days text-base"></i> 行程時間軸
+            </button>
+            <button onclick="switchTab('budget')" id="tab-budget" class="tab-btn px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 rounded-lg whitespace-nowrap transition-all flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-base"></i> 好友記帳分帳
+            </button>
+            <button onclick="switchTab('checklist')" id="tab-checklist" class="tab-btn px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 rounded-lg whitespace-nowrap transition-all flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-list text-base"></i> 行李清單
+            </button>
+            <button onclick="switchTab('tips')" id="tab-tips" class="tab-btn px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-800 rounded-lg whitespace-nowrap transition-all flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-base"></i> 宜蘭生存交通指南
+            </button>
+        </div>
+
+        <!-- Tab 1: Itinerary / Timeline Section -->
+        <div id="section-itinerary" class="tab-section block">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Sidebar: Day Filter & Fast Info Cards -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Dynamic Day Quick Switch -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-regular fa-clock text-yilan-600"></i> 日期快切
+                        </h3>
+                        <div class="flex flex-col gap-2" id="day-tabs-container">
+                            <!-- Dynamic Day Buttons inserted here -->
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100 flex gap-2">
+                            <button onclick="addDay()" class="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg border border-slate-200 transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus"></i> 新增下一天
+                            </button>
+                            <button onclick="deleteLastDay()" class="w-full py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold rounded-lg border border-red-100 transition-all flex items-center justify-center gap-1.5" id="btn-del-day">
+                                <i class="fa-regular fa-trash-can"></i> 刪除最後一天
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Travel Summary Panel -->
+                    <div class="bg-gradient-to-br from-yilan-700 to-yilan-900 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+                        <div class="absolute -right-8 -bottom-8 opacity-10 text-[120px] pointer-events-none">
+                            <i class="fa-solid fa-car"></i>
+                        </div>
+                        <h3 class="font-black text-lg mb-2">🚗 自駕/包車 導航提示</h3>
+                        <p class="text-xs text-yilan-100 leading-relaxed mb-4">
+                            本網頁已為您設定好 Google 地圖外部跳轉。在手機上點擊<b>「啟動導航」</b>將會自動開啟 Google Map App 並規劃行車路線。
+                        </p>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 bg-white/10 p-2 rounded-lg">
+                                <i class="fa-solid fa-compass"></i>
+                                <span>導航預設：由當前位置出發</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-white/10 p-2 rounded-lg">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                                <span>可在行程卡片中直接更換地點</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Shared Travel Link -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                        <h4 class="font-bold text-slate-800 text-sm mb-2"><i class="fa-solid fa-share-nodes text-yilan-600 mr-2"></i>分享規劃給好友</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">您可以將此網站內容下載為備份檔，或是將以下連結複製分享，和朋友們一起討論行程！</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="share-link-input" readonly value="" class="bg-slate-50 text-slate-500 text-xs px-3 py-2 rounded-lg border border-slate-200 flex-grow select-all">
+                            <button onclick="copyShareLink()" class="px-3 py-2 bg-yilan-600 hover:bg-yilan-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all whitespace-nowrap">
+                                <i class="fa-regular fa-copy"></i> 複製連結
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Main Body: The Interactive Timeline -->
+                <div class="lg:col-span-2 space-y-4">
+                    <!-- Timeline Day Title & Controller -->
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-yilan-600 bg-yilan-50 px-2.5 py-1 rounded-full" id="timeline-day-badge">Day 1</span>
+                            <h2 class="text-lg font-black text-slate-800 mt-1 inline-block" id="timeline-day-title">第一天行程</h2>
+                        </div>
+                        <div class="text-xs text-slate-400">
+                            共 <span class="font-bold text-slate-700" id="timeline-spot-count">0</span> 個停留點
+                        </div>
+                    </div>
+
+                    <!-- Actual Timeline Core wrapper -->
+                    <div class="relative pl-6 sm:pl-8 border-l-2 border-slate-200 space-y-6 ml-4" id="timeline-container">
+                        <!-- Dynamic itinerary timeline cards will be injected here -->
+                    </div>
+
+                    <!-- Empty state if no spots -->
+                    <div id="timeline-empty-state" class="hidden bg-white rounded-2xl p-12 text-center border border-dashed border-slate-300">
+                        <div class="text-slate-300 text-5xl mb-3"><i class="fa-regular fa-folder-open"></i></div>
+                        <h4 class="font-bold text-slate-700 mb-1">今天還沒有安排行程喔！</h4>
+                        <p class="text-xs text-slate-400 mb-4">您可以點選上方「新增行程景點」來添加您的專屬景點與導航。</p>
+                        <button onclick="openModal('addSpotModal')" class="px-4 py-2 bg-yilan-600 hover:bg-yilan-700 text-white text-xs font-bold rounded-lg transition-all inline-flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 新增第一個景點
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Budget Splitter Section -->
+        <div id="section-budget" class="tab-section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Expense Form -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 h-fit lg:col-span-1">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus text-yilan-600"></i> 新增旅途支出
+                    </h3>
+                    <form id="expense-form" onsubmit="addExpense(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">支出項目名稱*</label>
+                            <input type="text" id="exp-title" placeholder="如：租車、包車、包棟民宿、甕窯雞" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-yilan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">支出金額 (TWD)*</label>
+                            <input type="number" id="exp-amount" min="1" placeholder="NT$" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-yilan-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">付款人*</label>
+                                <input type="text" id="exp-payer" placeholder="如：小明" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-yilan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">參與分帳人數*</label>
+                                <input type="number" id="exp-split-count" min="1" value="4" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-yilan-500">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-yilan-600 hover:bg-yilan-700 text-white font-bold rounded-lg text-xs shadow-md transition-all">
+                            新增此筆記帳
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Expense List and Settlement calculations -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">總支出金額</p>
+                                <h4 class="text-xl font-black text-slate-800 mt-1">NT$ <span id="budget-total">0</span></h4>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">總記帳筆數</p>
+                                <h4 class="text-xl font-black text-slate-800 mt-1"><span id="budget-count">0</span> 筆</h4>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i class="fa-regular fa-file-lines"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">估算每人均分</p>
+                                <h4 class="text-xl font-black text-yilan-600 mt-1">NT$ <span id="budget-avg">0</span></h4>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-yilan-50 text-yilan-600 flex items-center justify-center">
+                                <i class="fa-solid fa-users-viewfinder"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expense Table -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800"><i class="fa-solid fa-list-check text-slate-400 mr-2"></i>支出細目</h3>
+                            <button onclick="clearExpenses()" class="text-xs text-red-500 hover:text-red-700 font-semibold"><i class="fa-regular fa-trash-can mr-1"></i>清除所有紀錄</button>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-xs font-bold text-slate-500 uppercase border-b border-slate-100">
+                                        <th class="px-5 py-3">項目</th>
+                                        <th class="px-5 py-3">付款人</th>
+                                        <th class="px-5 py-3">金額</th>
+                                        <th class="px-5 py-3">分攤人數</th>
+                                        <th class="px-5 py-3 text-center">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expense-table-body" class="divide-y divide-slate-100 text-sm text-slate-600">
+                                    <!-- Dynamic rows will go here -->
+                                </tbody>
+                            </table>
+                            <div id="expense-empty-state" class="p-8 text-center text-slate-400 text-xs">
+                                旅程目前尚無記帳紀錄，請從左側新增一筆！
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settlement Results -->
+                    <div class="bg-yilan-50/50 border border-yilan-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-scale-balanced text-yilan-600"></i> 分帳清算速查 (AA 試算結果)
+                        </h4>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">以下列出「每個人目前代墊金額」相較於「平均應付金額」的收退款關係：</p>
+                        <div id="settlement-results-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Dynamic settlement stats inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Packing Checklist Section -->
+        <div id="section-checklist" class="tab-section hidden animate-fade-in">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-black text-slate-800">🧳 宜蘭專屬行李打包清單</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">出發前跟朋友們一起對一下行李，才不會漏掉必備良伴喔！</p>
+                    </div>
+                    <form onsubmit="addChecklistItem(event)" class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="new-item-name" placeholder="新增行李項目..." required class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-yilan-500 w-full sm:w-48">
+                        <button type="submit" class="px-4 py-1.5 bg-yilan-600 hover:bg-yilan-700 text-white text-xs font-bold rounded-lg whitespace-nowrap shadow-sm">新增</button>
+                    </form>
+                </div>
+
+                <!-- Checklist Category Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="checklist-grid">
+                    <!-- Dynamic Checklist items grouped by custom tags in JavaScript -->
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
+                    <button onclick="resetChecklist()" class="text-xs font-semibold text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> 重置行李清單狀態
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Yilan Survival Tips Section -->
+        <div id="section-tips" class="tab-section hidden animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Traffic survival info -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-4">
+                    <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+                        <span class="p-1.5 bg-amber-50 rounded-lg text-amber-600"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        避開雪隧塞車終極攻略
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        國道五號與雪山隧道是北宜交通動脈，但假日幾乎必塞。以下提供資深導遊們的避堵指南：
+                    </p>
+                    <div class="space-y-3">
+                        <div class="border-l-4 border-amber-400 pl-3 py-1">
+                            <h4 class="font-bold text-xs text-slate-700">【去程往宜蘭】週六避開尖峰</h4>
+                            <p class="text-xs text-slate-500 mt-1">週六 06:00 - 12:00 南向經常實施高乘載管制或大塞車。建議**早上 05:30 之前出發**，或乾脆**中午 12:00 以後再行出發**，一路順暢。</p>
+                        </div>
+                        <div class="border-l-4 border-amber-400 pl-3 py-1">
+                            <h4 class="font-bold text-xs text-slate-700">【回程往台北】週日避開尖峰</h4>
+                            <p class="text-xs text-slate-500 mt-1">週日 14:00 - 21:00 北向高乘載管制（3人以上）。如果不滿3人，可在**中午 12:00 之前提早北返**，或者在宜蘭吃完晚餐，**晚上 20:30 之後再上高速公路**。</p>
+                        </div>
+                        <div class="border-l-4 border-blue-400 pl-3 py-1">
+                            <h4 class="font-bold text-xs text-slate-700">【替代方案】北宜公路或台二線濱海</h4>
+                            <p class="text-xs text-slate-500 mt-1">如果不嫌山路漫長，九彎十八拐（北宜公路）或看海放鬆的北部濱海公路（台2線）是塞車時的好去處，風景秀麗。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Climate / Weather info -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-4">
+                    <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
+                        <span class="p-1.5 bg-blue-50 rounded-lg text-blue-600"><i class="fa-solid fa-cloud-showers-water"></i></span>
+                        竹風蘭雨！宜蘭天氣必備心態
+                    </h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        宜蘭地處蘭陽平原三面環山一面臨海，東北季風期間極易下雨。帶好預案才能玩得開心：
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-xs text-slate-700">🌧️ 兩手空空大忌</h4>
+                            <p class="text-xs text-slate-400 mt-1">即便在台北看是晴天，過雪隧後往往大雨滂沱。請大家隨身攜帶折疊雨傘或輕便雨衣。</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-xs text-slate-700">♨️ 備用雨天備案景點推薦</h4>
+                            <p class="text-xs text-slate-400 mt-1">若遇大雨，可更換為：國立傳統藝術中心、蘭陽博物館、金車礁溪蘭花園、礁溪湯圍溝泡足湯等室內遮雨行程。</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-xs text-slate-700">🧦 帶雙備用鞋襪</h4>
+                            <p class="text-xs text-slate-400 mt-1">踩水、踩田野泥巴容易弄濕，建議在車上多放一雙襪子、拖鞋，舒適度會大幅提升！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-12 text-center text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium text-slate-500">宜蘭漫旅 🏖️ 讓旅行規劃變得優雅、輕鬆</p>
+            <p class="mt-1">本網站支援一鍵開啟導航功能。你可以將檔案導出儲存。祝您與朋友們旅途愉快！</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: Add / Edit Spot Modal -->
+    <div id="addSpotModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden animate-fade-in">
+            <div class="bg-yilan-600 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-base" id="modal-title">📌 新增宜蘭行程停留點</h3>
+                <button onclick="closeModal('addSpotModal')" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="spot-form" onsubmit="saveSpot(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-spot-id">
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">天數 (Day)*</label>
+                        <select id="spot-day" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white" required>
+                            <!-- Dynamic days list -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">出發/到達時間*</label>
+                        <input type="time" id="spot-time" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">景點或店名*</label>
+                        <input type="text" id="spot-name" placeholder="如：礁溪溫泉公園" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">類別*</label>
+                        <select id="spot-category" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white" required>
+                            <option value="scenic">🌳 景點 / 踏青</option>
+                            <option value="food">🍕 美食 / 小吃</option>
+                            <option value="hotel">🏨 住宿 / 民宿</option>
+                            <option value="transport">🚗 交通 / 轉運</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">詳細地址 (點導航將直接引導此處)*</label>
+                    <input type="text" id="spot-address" placeholder="請輸入完整地址，如：宜蘭縣礁溪鄉公園路70巷60號" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">備註 / 玩法提示 (可不填)</label>
+                    <textarea id="spot-desc" placeholder="如：免費森林風呂足湯、帶毛巾、這裡好停車！" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('addSpotModal')" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-700 bg-slate-100 rounded-lg">取消</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-yilan-600 hover:bg-yilan-700 rounded-lg shadow-md">儲存景點</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION BOX -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs md:text-sm font-semibold border border-slate-800">
+            <span id="toast-icon" class="text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+            <span id="toast-message">操作成功！</span>
+        </div>
+    </div>
+
+    <!-- Script Logic Section -->
+    <script>
+        // Default itinerary data (Yilan Sample Proposal)
+        let itineraryData = [
+            {
+                id: "1",
+                day: 1,
+                time: "09:30",
+                name: "礁溪溫泉公園",
+                category: "scenic",
+                address: "宜蘭縣礁溪鄉公園路70巷60號",
+                desc: "超讚的免費日式森林風呂泡腳池，舒緩開車過雪隧的緊繃感！記得自備擦腳毛巾喔。"
+            },
+            {
+                id: "2",
+                day: 1,
+                time: "12:00",
+                name: "火山爆發雞 (宜蘭礁溪店)",
+                category: "food",
+                address: "宜蘭縣礁溪鄉礁溪路七段39號",
+                desc: "超香皮脆多汁的甕窯土雞！好友聚餐吃雞必選。備有超大免費停車場。"
+            },
+            {
+                id: "3",
+                day: 1,
+                time: "14:30",
+                name: "蘭陽博物館",
+                category: "scenic",
+                address: "宜蘭縣頭城鎮青雲路三段750號",
+                desc: "單面山幾何特色建築！超好拍照打卡，雨天也能在室內看蘭陽文化展覽。"
+            },
+            {
+                id: "4",
+                day: 1,
+                time: "18:00",
+                name: "羅東夜市",
+                category: "food",
+                address: "宜蘭縣羅東鎮民權路",
+                desc: "阿灶伯當歸羊肉湯、魏姐包心粉圓！大家可以分組排隊，再帶回民宿一起爽吃。"
+            },
+            {
+                id: "5",
+                day: 1,
+                time: "20:30",
+                name: "宜蘭設計風溫泉民宿",
+                category: "hotel",
+                address: "宜蘭縣五結鄉大吉五路",
+                desc: "包棟放鬆！可以唱卡拉 OK 、打麻將、聊天吃宵夜。"
+            },
+            {
+                id: "6",
+                day: 2,
+                time: "10:00",
+                name: "張美阿嬤農場",
+                category: "scenic",
+                address: "宜蘭縣三星鄉行健溪一路二段161號",
+                desc: "超萌水豚君、梅花鹿、笑笑羊近距離餵食！還可以穿和服在日式庭園拍照。"
+            },
+            {
+                id: "7",
+                day: 2,
+                time: "13:00",
+                name: "味珍香卜肉店",
+                category: "food",
+                address: "宜蘭縣三星鄉三星路七段305號",
+                desc: "三星必吃卜肉、蔥油餅！這家是八十年老店，卜肉外酥內嫩甜甜的。"
+            },
+            {
+                id: "8",
+                day: 2,
+                time: "15:00",
+                name: "清水地熱公園",
+                category: "scenic",
+                address: "宜蘭縣大同鄉三星路八段501巷150號",
+                desc: "用溫泉煮溫泉蛋、皎白筍、玉米！還可以一邊免費泡腳，溫暖又好吃。"
+            }
+        ];
+
+        // Default Expenses Data
+        let expenses = [
+            { id: "e1", title: "第一天包棟民宿代墊", amount: 12000, payer: "阿傑", splitCount: 4 },
+            { id: "e2", title: "租車與過路費加汽油", amount: 4800, payer: "小明", splitCount: 4 },
+            { id: "e3", title: "火山爆發雞午餐", amount: 2200, payer: "小美", splitCount: 4 }
+        ];
+
+        // Default Packing List items
+        let packingList = [
+            { id: "p1", name: "防雨折疊傘 / 輕便雨衣", checked: true, category: "💡 宜蘭專屬必備" },
+            { id: "p2", name: "泡腳/泡湯專用小毛巾", checked: false, category: "💡 宜蘭專屬必備" },
+            { id: "p3", name: "防蚊液 (防三星/礁溪小黑蚊)", checked: false, category: "💡 宜蘭專屬必備" },
+            { id: "p4", name: "備用襪子一雙 (防踏水弄濕)", checked: false, category: "💡 宜蘭專屬必備" },
+            { id: "p5", name: "泳衣/泳帽 (部分溫泉SPA需備)", checked: false, category: "💡 宜蘭專屬必備" },
+            { id: "p6", name: "身分證 / 健保卡", checked: true, category: "🪪 個人證件與錢包" },
+            { id: "p7", name: "汽車/機車駕照 (若要開租車)", checked: true, category: "🪪 個人證件與錢包" },
+            { id: "p8", name: "足額悠遊卡/一卡通", checked: false, category: "🪪 個人證件與錢包" },
+            { id: "p9", name: "手機充電線 / 行動電源", checked: true, category: "🔋 電子產品" },
+            { id: "p10", name: "相機 / 腳架 (合照必備)", checked: false, category: "🔋 電子產品" }
+        ];
+
+        // State control
+        let currentDayFilter = 1;
+        let totalDays = 2;
+
+        // On Page Load
+        window.onload = function() {
+            initApp();
+        };
+
+        function initApp() {
+            calculateTotalDays();
+            renderDayTabs();
+            renderTimeline();
+            renderExpenses();
+            renderChecklist();
+            setShareLink();
+        }
+
+        function setShareLink() {
+            document.getElementById('share-link-input').value = window.location.href;
+        }
+
+        function calculateTotalDays() {
+            if (itineraryData.length === 0) {
+                totalDays = 1;
+                return;
+            }
+            let days = itineraryData.map(s => s.day);
+            totalDays = Math.max(...days, 1);
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-yilan-50', 'text-yilan-700');
+                btn.classList.add('text-slate-500', 'hover:text-slate-800');
+            });
+
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.add('bg-yilan-50', 'text-yilan-700');
+            activeBtn.classList.remove('text-slate-500', 'hover:text-slate-800');
+        }
+
+        // Render Day buttons based on totalDays state
+        function renderDayTabs() {
+            const container = document.getElementById('day-tabs-container');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= totalDays; i++) {
+                const isActive = (i === currentDayFilter);
+                const btn = document.createElement('button');
+                btn.onclick = () => filterByDay(i);
+                btn.className = `w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex justify-between items-center ${
+                    isActive 
+                    ? 'bg-yilan-600 text-white shadow-md' 
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/60'
+                }`;
+                btn.innerHTML = `
+                    <span>📅 Day ${i} - 路線行程</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i>
+                `;
+                container.appendChild(btn);
+            }
+
+            // Disable delete day if only 1 day left
+            document.getElementById('btn-del-day').disabled = (totalDays <= 1);
+            if (totalDays <= 1) {
+                document.getElementById('btn-del-day').classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                document.getElementById('btn-del-day').classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+        }
+
+        function filterByDay(dayNum) {
+            currentDayFilter = dayNum;
+            renderDayTabs();
+            renderTimeline();
+        }
+
+        function addDay() {
+            totalDays++;
+            currentDayFilter = totalDays;
+            showToast(`已成功新增第 ${totalDays} 天！`, 'success');
+            renderDayTabs();
+            renderTimeline();
+        }
+
+        function deleteLastDay() {
+            if (totalDays <= 1) return;
+            
+            if (confirm(`確定要刪除第 ${totalDays} 天嗎？該天下的所有行程也會一併被清空喔！`)) {
+                // remove spots of this day
+                itineraryData = itineraryData.filter(s => s.day !== totalDays);
+                totalDays--;
+                if (currentDayFilter > totalDays) {
+                    currentDayFilter = totalDays;
+                }
+                showToast("已刪除最後一天行程！", "info");
+                renderDayTabs();
+                renderTimeline();
+            }
+        }
+
+        // Render timeline
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            const emptyState = document.getElementById('timeline-empty-state');
+            container.innerHTML = '';
+
+            // Filter spots of active Day
+            let spots = itineraryData.filter(s => s.day === currentDayFilter);
+            
+            // Sort by time
+            spots.sort((a, b) => a.time.localeCompare(b.time));
+
+            document.getElementById('timeline-day-badge').innerText = `Day ${currentDayFilter}`;
+            document.getElementById('timeline-day-title').innerText = `第 ${currentDayFilter} 天行程`;
+            document.getElementById('timeline-spot-count').innerText = spots.length;
+
+            if (spots.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            spots.forEach((spot, idx) => {
+                // Category Styles mapping
+                let badgeClass = "";
+                let badgeIcon = "";
+                let badgeLabel = "";
+
+                switch(spot.category) {
+                    case "scenic":
+                        badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-100";
+                        badgeIcon = "fa-solid fa-tree";
+                        badgeLabel = "景點踏青";
+                        break;
+                    case "food":
+                        badgeClass = "bg-amber-50 text-amber-700 border-amber-100";
+                        badgeIcon = "fa-solid fa-utensils";
+                        badgeLabel = "宜蘭美食";
+                        break;
+                    case "hotel":
+                        badgeClass = "bg-indigo-50 text-indigo-700 border-indigo-100";
+                        badgeIcon = "fa-solid fa-bed";
+                        badgeLabel = "舒適住宿";
+                        break;
+                    case "transport":
+                        badgeClass = "bg-sky-50 text-sky-700 border-sky-100";
+                        badgeIcon = "fa-solid fa-car-side";
+                        badgeLabel = "交通接駁";
+                        break;
+                    default:
+                        badgeClass = "bg-slate-50 text-slate-700 border-slate-100";
+                        badgeIcon = "fa-solid fa-location-dot";
+                        badgeLabel = "行程點";
+                }
+
+                // Encoded variables for URLs
+                const encodedAddress = encodeURIComponent(spot.address);
+                const encodedSearch = encodeURIComponent(`${spot.name} ${spot.address}`);
+
+                // External links setup
+                const googleMapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedSearch}`;
+                const googleMapNavUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}&travelmode=driving`;
+
+                const card = document.createElement('div');
+                card.className = "relative animate-fade-in";
+                card.innerHTML = `
+                    <!-- Left Dot Icon indicator on timeline line -->
+                    <span class="absolute -left-[35px] sm:-left-[43px] top-1.5 w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-yilan-600 bg-white flex items-center justify-center text-yilan-600 shadow-sm text-xs sm:text-sm">
+                        ${idx + 1}
+                    </span>
+
+                    <!-- Actual Spot Card Body -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-md transition-all">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-3 mb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold text-yilan-700 bg-yilan-50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                        <i class="fa-regular fa-clock"></i> ${spot.time}
+                                    </span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badgeClass} flex items-center gap-1">
+                                        <i class="${badgeIcon}"></i> ${badgeLabel}
+                                    </span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-800 mt-1.5 flex items-center gap-1.5">
+                                    ${spot.name}
+                                </h4>
+                            </div>
+                            
+                            <!-- Card Actions -->
+                            <div class="flex gap-1.5 sm:self-start">
+                                <button onclick="editSpot('${spot.id}')" class="p-1.5 hover:bg-slate-50 text-slate-400 hover:text-slate-600 rounded-lg transition-all text-xs" title="編輯項目">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteSpot('${spot.id}')" class="p-1.5 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-all text-xs" title="刪除項目">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Address Info Block -->
+                        <div class="bg-slate-50 rounded-xl p-3 mb-3 border border-slate-100/70">
+                            <p class="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                                <i class="fa-solid fa-map-location-dot"></i> 目的地地址：
+                            </p>
+                            <p class="text-xs text-slate-600 font-medium select-all">${spot.address}</p>
+                        </div>
+
+                        <!-- Description notes -->
+                        ${spot.desc ? `<p class="text-xs text-slate-500 leading-relaxed mb-4 border-l-2 border-slate-200 pl-2.5">${spot.desc}</p>` : ''}
+
+                        <!-- External Navigation Action Triggers -->
+                        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+                            <a href="${googleMapSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg text-center transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-map"></i> 網頁看地圖
+                            </a>
+                            <a href="${googleMapNavUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 bg-yilan-600 hover:bg-yilan-700 text-white text-xs font-bold rounded-lg text-center shadow-sm hover:shadow transition-all flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-location-arrow"></i> 啟動導航
+                            </a>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Spot Modal controls
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            
+            if (modalId === 'addSpotModal') {
+                // Populate Days dropdown dynamically inside modal form
+                const select = document.getElementById('spot-day');
+                select.innerHTML = '';
+                for (let i = 1; i <= totalDays; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+                    opt.innerText = `Day ${i}`;
+                    select.appendChild(opt);
+                }
+                // Preselect current active day filter
+                select.value = currentDayFilter;
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById('spot-form').reset();
+            document.getElementById('edit-spot-id').value = '';
+            document.getElementById('modal-title').innerText = "📌 新增宜蘭行程停留點";
+        }
+
+        function saveSpot(e) {
+            e.preventDefault();
+            
+            const spotId = document.getElementById('edit-spot-id').value;
+            const day = parseInt(document.getElementById('spot-day').value);
+            const time = document.getElementById('spot-time').value;
+            const name = document.getElementById('spot-name').value;
+            const category = document.getElementById('spot-category').value;
+            const address = document.getElementById('spot-address').value;
+            const desc = document.getElementById('spot-desc').value;
+
+            if (spotId) {
+                // Editing existing
+                const index = itineraryData.findIndex(s => s.id === spotId);
+                if (index !== -1) {
+                    itineraryData[index] = { ...itineraryData[index], day, time, name, category, address, desc };
+                    showToast("行程修改成功！", "success");
+                }
+            } else {
+                // Creating new
+                const newSpot = {
+                    id: 'spot_' + Date.now(),
+                    day,
+                    time,
+                    name,
+                    category,
+                    address,
+                    desc
+                };
+                itineraryData.push(newSpot);
+                showToast("成功新增行程項目！", "success");
+            }
+
+            closeModal('addSpotModal');
+            calculateTotalDays();
+            renderDayTabs();
+            renderTimeline();
+        }
+
+        function editSpot(id) {
+            const spot = itineraryData.find(s => s.id === id);
+            if (!spot) return;
+
+            document.getElementById('edit-spot-id').value = spot.id;
+            document.getElementById('modal-title').innerText = "✏️ 編輯行程停留點";
+
+            // Open Modal first to construct Day dropdown options
+            openModal('addSpotModal');
+
+            document.getElementById('spot-day').value = spot.day;
+            document.getElementById('spot-time').value = spot.time;
+            document.getElementById('spot-name').value = spot.name;
+            document.getElementById('spot-category').value = spot.category;
+            document.getElementById('spot-address').value = spot.address;
+            document.getElementById('spot-desc').value = spot.desc;
+        }
+
+        function deleteSpot(id) {
+            if (confirm("您確定要刪除這筆行程嗎？")) {
+                itineraryData = itineraryData.filter(s => s.id !== id);
+                showToast("已刪除行程項目", "info");
+                calculateTotalDays();
+                renderDayTabs();
+                renderTimeline();
+            }
+        }
+
+        // Budget calculations
+        function renderExpenses() {
+            const tbody = document.getElementById('expense-table-body');
+            const emptyState = document.getElementById('expense-empty-state');
+            tbody.innerHTML = '';
+
+            let total = 0;
+            let payerTotals = {}; // Tracks aggregate expenses paid by each unique name
+            let totalPersonsCount = 1;
+
+            if (expenses.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('budget-total').innerText = '0';
+                document.getElementById('budget-count').innerText = '0';
+                document.getElementById('budget-avg').innerText = '0';
+                document.getElementById('settlement-results-container').innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            expenses.forEach(exp => {
+                total += exp.amount;
+                
+                // Track total each payer paid
+                if (!payerTotals[exp.payer]) {
+                    payerTotals[exp.payer] = 0;
+                }
+                payerTotals[exp.payer] += exp.amount;
+
+                // Max splitCount as simple approximate of group size
+                if (exp.splitCount > totalPersonsCount) {
+                    totalPersonsCount = exp.splitCount;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/70 transition-all";
+                tr.innerHTML = `
+                    <td class="px-5 py-3 font-semibold text-slate-800">${exp.title}</td>
+                    <td class="px-5 py-3"><span class="px-2 py-1 bg-slate-100 text-slate-600 rounded-md text-xs font-medium">${exp.payer}</span></td>
+                    <td class="px-5 py-3 font-bold text-slate-800">NT$ ${exp.amount.toLocaleString()}</td>
+                    <td class="px-5 py-3 text-slate-500">${exp.splitCount} 人</td>
+                    <td class="px-5 py-3 text-center">
+                        <button onclick="deleteExpense('${exp.id}')" class="text-red-400 hover:text-red-600 p-1 rounded transition-all">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('budget-total').innerText = total.toLocaleString();
+            document.getElementById('budget-count').innerText = expenses.length;
+            
+            const averagePerPerson = Math.round(total / totalPersonsCount);
+            document.getElementById('budget-avg').innerText = averagePerPerson.toLocaleString();
+
+            // Calculate settlements
+            calculateSettlement(payerTotals, averagePerPerson, totalPersonsCount);
+        }
+
+        function calculateSettlement(payerTotals, avg, groupSize) {
+            const container = document.getElementById('settlement-results-container');
+            container.innerHTML = '';
+
+            // Map payers to balance (Paid - Avg)
+            // Ensure any unique payer is listed
+            let uniquePayers = Object.keys(payerTotals);
+            if (uniquePayers.length === 0) return;
+
+            uniquePayers.forEach(name => {
+                const paid = payerTotals[name];
+                const balance = paid - avg; // positive: refund due, negative: owes
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border flex items-center justify-between ${
+                    balance >= 0 
+                    ? 'bg-emerald-50/60 border-emerald-100 text-emerald-800' 
+                    : 'bg-rose-50/60 border-rose-100 text-rose-800'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <h5 class="font-bold text-xs text-slate-700">${name}</h5>
+                        <p class="text-[11px] text-slate-400 mt-0.5">總墊付: NT$ ${paid.toLocaleString()}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-black ${balance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${balance >= 0 ? `應退回 NT$ ${balance.toLocaleString()}` : `應補繳 NT$ ${Math.abs(balance).toLocaleString()}`}
+                        </span>
+                        <p class="text-[10px] text-slate-400 mt-0.5">相較平均 NT$ ${avg.toLocaleString()}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addExpense(e) {
+            e.preventDefault();
+            const title = document.getElementById('exp-title').value;
+            const amount = parseInt(document.getElementById('exp-amount').value);
+            const payer = document.getElementById('exp-payer').value;
+            const splitCount = parseInt(document.getElementById('exp-split-count').value);
+
+            const newExp = {
+                id: 'exp_' + Date.now(),
+                title,
+                amount,
+                payer,
+                splitCount
+            };
+
+            expenses.push(newExp);
+            showToast("成功記帳！分帳已自動重新計算", "success");
+            document.getElementById('expense-form').reset();
+            renderExpenses();
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(e => e.id !== id);
+            showToast("已刪除記帳紀錄", "info");
+            renderExpenses();
+        }
+
+        function clearExpenses() {
+            if (confirm("確定要清空所有好友記帳明細嗎？")) {
+                expenses = [];
+                showToast("所有記帳紀錄已清空", "info");
+                renderExpenses();
+            }
+        }
+
+        // Checklist Controllers
+        function renderChecklist() {
+            const grid = document.getElementById('checklist-grid');
+            grid.innerHTML = '';
+
+            // Grouping state array by Category
+            let groups = {};
+            packingList.forEach(item => {
+                if (!groups[item.category]) {
+                    groups[item.category] = [];
+                }
+                groups[item.category].push(item);
+            });
+
+            for (let categoryName in groups) {
+                const col = document.createElement('div');
+                col.className = "bg-slate-50 border border-slate-100 rounded-xl p-4";
+                
+                col.innerHTML = `
+                    <h4 class="font-bold text-xs text-slate-500 mb-3 border-b border-slate-200/60 pb-2 uppercase tracking-wide">
+                        ${categoryName}
+                    </h4>
+                    <div class="space-y-2.5" id="group-container-${categoryName.replace(/\s+/g, '')}"></div>
+                `;
+                
+                grid.appendChild(col);
+                
+                const groupContainer = document.getElementById(`group-container-${categoryName.replace(/\s+/g, '')}`);
+                
+                groups[categoryName].forEach(item => {
+                    const wrap = document.createElement('div');
+                    wrap.className = "flex items-center justify-between gap-2 p-1.5 hover:bg-white rounded-lg transition-all";
+                    wrap.innerHTML = `
+                        <label class="flex items-center gap-2.5 cursor-pointer text-xs select-none flex-grow">
+                            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="w-4 h-4 text-yilan-600 border-slate-300 rounded focus:ring-yilan-500 accent-yilan-600">
+                            <span class="${item.checked ? 'line-through text-slate-400 font-normal' : 'text-slate-700 font-semibold'} transition-all">${item.name}</span>
+                        </label>
+                        <button onclick="deleteChecklistItem('${item.id}')" class="text-slate-300 hover:text-red-500 transition-all text-[11px] p-0.5">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    `;
+                    groupContainer.appendChild(wrap);
+                });
+            }
+        }
+
+        function toggleChecklistItem(id) {
+            const index = packingList.findIndex(item => item.id === id);
+            if (index !== -1) {
+                packingList[index].checked = !packingList[index].checked;
+                renderChecklist();
+            }
+        }
+
+        function addChecklistItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-item-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newItem = {
+                id: 'item_' + Date.now(),
+                name,
+                checked: false,
+                category: "🛠️ 自訂行李"
+            };
+
+            packingList.push(newItem);
+            input.value = '';
+            showToast("已成功加入打包行李！", "success");
+            renderChecklist();
+        }
+
+        function deleteChecklistItem(id) {
+            packingList = packingList.filter(item => item.id !== id);
+            renderChecklist();
+        }
+
+        function resetChecklist() {
+            packingList.forEach(item => item.checked = false);
+            showToast("所有行李狀態已重設為未打勾！", "info");
+            renderChecklist();
+        }
+
+        // Import & Export functions
+        function exportItinerary() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                itineraryData,
+                expenses,
+                packingList,
+                totalDays
+            }, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `yilan_travel_proposal_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("行程與記帳已成功匯出至 JSON 檔案！", "success");
+        }
+
+        function importItinerary(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    if (parsed.itineraryData && Array.isArray(parsed.itineraryData)) {
+                        itineraryData = parsed.itineraryData;
+                        expenses = parsed.expenses || [];
+                        packingList = parsed.packingList || [];
+                        totalDays = parsed.totalDays || 1;
+                        currentDayFilter = 1;
+                        
+                        initApp();
+                        showToast("🎉 行程資料已成功載入與覆寫！", "success");
+                    } else {
+                        showToast("載入失敗：檔案格式不合", "error");
+                    }
+                } catch(err) {
+                    showToast("讀取檔案出錯，請確認格式", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Custom interactive toasts replacement for forbidden alert()
+        function showToast(message, type = "success") {
+            const box = document.getElementById('toast-box');
+            const msgSpan = document.getElementById('toast-message');
+            const iconSpan = document.getElementById('toast-icon');
+
+            msgSpan.innerText = message;
+
+            if (type === "success") {
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === "info") {
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+            } else {
+                iconSpan.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>';
+            }
+
+            // Slide in
+            box.classList.remove('translate-y-20', 'opacity-0');
+            box.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                // Slide out
+                box.classList.add('translate-y-20', 'opacity-0');
+                box.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        function copyShareLink() {
+            const copyText = document.getElementById("share-link-input");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // Mobile
+            
+            try {
+                document.execCommand('copy');
+                showToast("📋 網頁連結複製成功！快分享給群組的朋友們吧！", "success");
+            } catch (err) {
+                showToast("複製失敗，請手動複製網址", "error");
+            }
+        }
+    </script>
+</body>
+</html>
